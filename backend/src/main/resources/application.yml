@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: ecommerce-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/ecommerce_app}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:Tulasi@12}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: ecommerce-postgres-pool
+      maximum-pool-size: ${DATABASE_MAX_POOL_SIZE:10}
+      minimum-idle: ${DATABASE_MIN_IDLE:2}
+      connection-timeout: ${DATABASE_CONNECTION_TIMEOUT_MS:30000}
+      initialization-fail-timeout: ${DATABASE_INITIALIZATION_FAIL_TIMEOUT_MS:-1}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:dev-authentication-secret-change-me-please-32chars-min}
+      expiration: ${JWT_EXPIRATION:PT1H}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  health:
+    db:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

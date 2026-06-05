@@ -8,12 +8,16 @@
 
 **Input**: User description: "$ARGUMENTS"
 
+**Source of Truth**: This specification is authoritative for scope, behavior,
+acceptance criteria, and release readiness. Implementation and planning MUST
+NOT introduce behavior outside this specification without amending it first.
+
 ## User Scenarios & Testing *(mandatory)*
 
 <!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
+  IMPORTANT: User stories MUST be PRIORITIZED as user journeys ordered by importance.
   Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+  you must still have a viable MVP (Minimum Viable Product) that delivers value.
 
   Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
   Think of each story as a standalone slice of functionality that can be:
@@ -68,6 +72,12 @@
 
 [Add more user stories as needed, each with an assigned priority]
 
+## Acceptance Criteria *(mandatory)*
+
+- **AC-001**: [Observable outcome that proves this feature is complete]
+- **AC-002**: [Observable outcome covering a primary success path]
+- **AC-003**: [Observable outcome covering a required failure or edge path]
+
 ### Edge Cases
 
 <!--
@@ -97,6 +107,21 @@
 
 - **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
 - **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
+
+### Commerce Trust Requirements *(mandatory for ecommerce-impacting features)*
+
+- **CT-001**: Specify affected product, customer, cart, order, inventory, pricing, promotion, payment, and fulfillment data.
+- **CT-002**: Define monetary, stock, order-state, and customer-identity invariants affected by this feature.
+- **CT-003**: Identify how security is implemented from the beginning, including authentication, authorization, PII, payment boundary, audit, secret, and abuse-prevention requirements.
+- **CT-004**: Specify JWT authentication requirements for authenticated API access.
+- **CT-005**: Define separated admin and customer permissions and the acceptance criteria that prove each role boundary.
+- **CT-006**: Define API validation requirements for request payloads, route parameters, query parameters, and server-side business rules.
+- **CT-007**: Define required Swagger/OpenAPI documentation for affected API endpoints.
+- **CT-008**: Define mock-based payment behavior for training and confirm no live payment processor calls are in scope.
+- **CT-009**: Define failure behavior for empty states, validation errors, provider failures, unavailable inventory, and cancelled payments.
+- **CT-010**: Define required events, logs, metrics, and user-visible error paths without exposing sensitive data.
+- **CT-011**: Define accessibility, responsive viewport, and performance expectations for affected customer-facing flows.
+- **CT-012**: Define tests required for core flows affected by this feature.
 
 ### Key Entities *(include if feature involves data)*
 

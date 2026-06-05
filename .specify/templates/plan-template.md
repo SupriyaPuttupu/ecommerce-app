@@ -40,7 +40,34 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **Specification source of truth**: The plan traces every technical decision to
+  the feature specification, and no implementation work is planned outside the
+  approved specification scope.
+- **Specification and planning before coding**: Coding tasks are blocked until
+  spec.md and plan.md are complete and approved for this feature.
+- **Independent user value**: P1 delivers a usable ecommerce outcome on its own,
+  and every user story has explicit acceptance criteria plus an independently
+  testable acceptance path.
+- **Domain/data integrity**: Product, customer, cart, order, inventory, pricing,
+  promotion, payment, and fulfillment invariants are identified where affected.
+- **Secure/private commerce**: Authentication, authorization, PII handling,
+  payment boundaries, auditability, secrets, and abuse controls are addressed
+  from the beginning for affected flows.
+- **JWT and permissions**: Authenticated API access uses JWT, and admin/customer
+  permissions are separated and independently verified.
+- **API validation and Swagger**: Request validation is mandatory for all API
+  inputs, and Swagger/OpenAPI documentation is planned for every API endpoint.
+- **Training payments**: Payment behavior is mock-based for training work and
+  does not call live payment processors.
+- **Tests/contracts first**: Required acceptance, integration, contract, or unit
+  tests are planned for core flows before implementation, and affected core-flow
+  tests are written to fail before code.
+- **Observability/performance/readiness**: Logs, metrics, error paths,
+  performance targets, accessibility, responsive behavior, and graceful failure
+  states are defined for affected browse, search, cart, checkout, and order
+  flows.
+- **Complexity review**: Any violation is listed in Complexity Tracking with the
+  simpler alternative that was rejected.
 
 ## Project Structure
 

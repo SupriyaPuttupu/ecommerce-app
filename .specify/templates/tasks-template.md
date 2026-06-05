@@ -9,7 +9,12 @@ description: "Task list template for feature implementation"
 
 **Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
 
-**Tests**: The examples below include test tasks. Tests are OPTIONAL - only include them if explicitly requested in the feature specification.
+**Specification Authority**: The feature specification is the source of truth.
+Do not generate coding tasks that are not backed by spec.md and plan.md.
+
+**Tests**: Tests are REQUIRED for user-facing and business-critical ecommerce
+behavior. Include acceptance, integration, contract, or unit tests for each user
+story and every affected core flow before implementation.
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
@@ -32,7 +37,9 @@ description: "Task list template for feature implementation"
 
   The /speckit-tasks command MUST replace these with actual tasks based on:
   - User stories from spec.md (with their priorities P1, P2, P3...)
+  - Acceptance criteria from spec.md
   - Feature requirements from plan.md
+  - Commerce trust requirements from spec.md
   - Entities from data-model.md
   - Endpoints from contracts/
 
@@ -59,7 +66,7 @@ description: "Task list template for feature implementation"
 
 **Purpose**: Core infrastructure that MUST be complete before ANY user story can be implemented
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**CRITICAL**: No user story work can begin until this phase is complete
 
 Examples of foundational tasks (adjust based on your project):
 
@@ -69,34 +76,47 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] T007 Create base models/entities that all stories depend on
 - [ ] T008 Configure error handling and logging infrastructure
 - [ ] T009 Setup environment configuration management
+- [ ] T010 Define shared ecommerce data invariants for affected products, carts, orders, inventory, pricing, payments, and fulfillment
+- [ ] T011 [P] Configure secrets handling and sensitive-data logging safeguards
+- [ ] T012 [P] Configure baseline performance, accessibility, and responsive validation tooling
+- [ ] T013 Implement JWT authentication foundation for authenticated APIs
+- [ ] T014 Implement separated admin and customer permission model
+- [ ] T015 [P] Configure API request validation framework
+- [ ] T016 [P] Configure Swagger/OpenAPI documentation generation
+- [ ] T017 [P] Configure mock payment provider for training flows
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
 ---
 
-## Phase 3: User Story 1 - [Title] (Priority: P1) 🎯 MVP
+## Phase 3: User Story 1 - [Title] (Priority: P1) MVP
 
 **Goal**: [Brief description of what this story delivers]
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 1 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 1 (REQUIRED)
 
 > **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
 
-- [ ] T010 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T011 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T018 [P] [US1] Contract test for [endpoint] in tests/contract/test_[name].py
+- [ ] T019 [P] [US1] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T020 [P] [US1] Core-flow test for [authentication/authorization/catalog/cart/checkout/payment/inventory/pricing/order-state] in tests/integration/test_[name].py
 
 ### Implementation for User Story 1
 
-- [ ] T012 [P] [US1] Create [Entity1] model in src/models/[entity1].py
-- [ ] T013 [P] [US1] Create [Entity2] model in src/models/[entity2].py
-- [ ] T014 [US1] Implement [Service] in src/services/[service].py (depends on T012, T013)
-- [ ] T015 [US1] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T016 [US1] Add validation and error handling
-- [ ] T017 [US1] Add logging for user story 1 operations
+- [ ] T021 [P] [US1] Create [Entity1] model in src/models/[entity1].py
+- [ ] T022 [P] [US1] Create [Entity2] model in src/models/[entity2].py
+- [ ] T023 [US1] Implement [Service] in src/services/[service].py (depends on T021, T022)
+- [ ] T024 [US1] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T025 [US1] Add JWT enforcement and admin/customer permission checks where required
+- [ ] T026 [US1] Add API validation and error handling
+- [ ] T027 [US1] Add Swagger/OpenAPI documentation for affected endpoints
+- [ ] T028 [US1] Add mock payment behavior if payment is touched
+- [ ] T029 [US1] Add logging for user story 1 operations
+- [ ] T030 [US1] Validate data integrity, security/privacy, accessibility, responsive behavior, and performance targets for this story
 
-**Checkpoint**: At this point, User Story 1 should be fully functional and testable independently
+**Checkpoint**: At this point, User Story 1 must be fully functional and testable independently
 
 ---
 
@@ -106,19 +126,25 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 2 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 2 (REQUIRED)
 
-- [ ] T018 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T019 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [ ] T031 [P] [US2] Contract test for [endpoint] in tests/contract/test_[name].py
+- [ ] T032 [P] [US2] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T033 [P] [US2] Core-flow test for [authentication/authorization/catalog/cart/checkout/payment/inventory/pricing/order-state] in tests/integration/test_[name].py
 
 ### Implementation for User Story 2
 
-- [ ] T020 [P] [US2] Create [Entity] model in src/models/[entity].py
-- [ ] T021 [US2] Implement [Service] in src/services/[service].py
-- [ ] T022 [US2] Implement [endpoint/feature] in src/[location]/[file].py
-- [ ] T023 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T034 [P] [US2] Create [Entity] model in src/models/[entity].py
+- [ ] T035 [US2] Implement [Service] in src/services/[service].py
+- [ ] T036 [US2] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T037 [US2] Add JWT enforcement and admin/customer permission checks where required
+- [ ] T038 [US2] Add API validation, Swagger/OpenAPI documentation, and mock payment behavior where required
+- [ ] T039 [US2] Integrate with User Story 1 components (if needed)
+- [ ] T040 [US2] Validate data integrity, security/privacy, accessibility, responsive behavior, and performance targets for this story
 
-**Checkpoint**: At this point, User Stories 1 AND 2 should both work independently
+**Checkpoint**: At this point, User Stories 1 AND 2 must both work independently
 
 ---
 
@@ -128,18 +154,24 @@ Examples of foundational tasks (adjust based on your project):
 
 **Independent Test**: [How to verify this story works on its own]
 
-### Tests for User Story 3 (OPTIONAL - only if tests requested) ⚠️
+### Tests for User Story 3 (REQUIRED)
 
-- [ ] T024 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
-- [ ] T025 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+> **NOTE: Write these tests FIRST, ensure they FAIL before implementation**
+
+- [ ] T041 [P] [US3] Contract test for [endpoint] in tests/contract/test_[name].py
+- [ ] T042 [P] [US3] Integration test for [user journey] in tests/integration/test_[name].py
+- [ ] T043 [P] [US3] Core-flow test for [authentication/authorization/catalog/cart/checkout/payment/inventory/pricing/order-state] in tests/integration/test_[name].py
 
 ### Implementation for User Story 3
 
-- [ ] T026 [P] [US3] Create [Entity] model in src/models/[entity].py
-- [ ] T027 [US3] Implement [Service] in src/services/[service].py
-- [ ] T028 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T044 [P] [US3] Create [Entity] model in src/models/[entity].py
+- [ ] T045 [US3] Implement [Service] in src/services/[service].py
+- [ ] T046 [US3] Implement [endpoint/feature] in src/[location]/[file].py
+- [ ] T047 [US3] Add JWT enforcement and admin/customer permission checks where required
+- [ ] T048 [US3] Add API validation, Swagger/OpenAPI documentation, and mock payment behavior where required
+- [ ] T049 [US3] Validate data integrity, security/privacy, accessibility, responsive behavior, and performance targets for this story
 
-**Checkpoint**: All user stories should now be independently functional
+**Checkpoint**: All user stories must now be independently functional
 
 ---
 
@@ -154,8 +186,13 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX [P] Documentation updates in docs/
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
-- [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
+- [ ] TXXX [P] Additional unit tests in tests/unit/
 - [ ] TXXX Security hardening
+- [ ] TXXX JWT and admin/customer permission review
+- [ ] TXXX API validation and Swagger/OpenAPI documentation review
+- [ ] TXXX Mock payment training-flow review
+- [ ] TXXX Observability review for logs, metrics, user-visible errors, and sensitive-data redaction
+- [ ] TXXX Accessibility and responsive viewport validation for affected customer-facing flows
 - [ ] TXXX Run quickstart.md validation
 
 ---
@@ -168,21 +205,26 @@ Examples of foundational tasks (adjust based on your project):
 - **Foundational (Phase 2)**: Depends on Setup completion - BLOCKS all user stories
 - **User Stories (Phase 3+)**: All depend on Foundational phase completion
   - User stories can then proceed in parallel (if staffed)
-  - Or sequentially in priority order (P1 → P2 → P3)
+  - Or sequentially in priority order (P1 -> P2 -> P3)
 - **Polish (Final Phase)**: Depends on all desired user stories being complete
 
 ### User Story Dependencies
 
 - **User Story 1 (P1)**: Can start after Foundational (Phase 2) - No dependencies on other stories
-- **User Story 2 (P2)**: Can start after Foundational (Phase 2) - May integrate with US1 but should be independently testable
-- **User Story 3 (P3)**: Can start after Foundational (Phase 2) - May integrate with US1/US2 but should be independently testable
+- **User Story 2 (P2)**: Can start after Foundational (Phase 2) - May integrate with US1 but must remain independently testable
+- **User Story 3 (P3)**: Can start after Foundational (Phase 2) - May integrate with US1/US2 but must remain independently testable
 
 ### Within Each User Story
 
-- Tests (if included) MUST be written and FAIL before implementation
+- Spec.md and plan.md MUST be complete before coding tasks begin
+- Tests MUST be written and FAIL before implementation
 - Models before services
 - Services before endpoints
+- API validation and Swagger/OpenAPI documentation alongside endpoint work
+- JWT and role-permission enforcement alongside authenticated API work
+- Mock payment implementation before any checkout/payment integration
 - Core implementation before integration
+- Data integrity and security/privacy validation before story checkpoint
 - Story complete before moving to next priority
 
 ### Parallel Opportunities
@@ -199,7 +241,7 @@ Examples of foundational tasks (adjust based on your project):
 ## Parallel Example: User Story 1
 
 ```bash
-# Launch all tests for User Story 1 together (if tests requested):
+# Launch all tests for User Story 1 together:
 Task: "Contract test for [endpoint] in tests/contract/test_[name].py"
 Task: "Integration test for [user journey] in tests/integration/test_[name].py"
 
@@ -222,10 +264,10 @@ Task: "Create [Entity2] model in src/models/[entity2].py"
 
 ### Incremental Delivery
 
-1. Complete Setup + Foundational → Foundation ready
-2. Add User Story 1 → Test independently → Deploy/Demo (MVP!)
-3. Add User Story 2 → Test independently → Deploy/Demo
-4. Add User Story 3 → Test independently → Deploy/Demo
+1. Complete Setup + Foundational -> Foundation ready
+2. Add User Story 1 -> Test independently -> Deploy/Demo (MVP)
+3. Add User Story 2 -> Test independently -> Deploy/Demo
+4. Add User Story 3 -> Test independently -> Deploy/Demo
 5. Each story adds value without breaking previous stories
 
 ### Parallel Team Strategy
@@ -245,7 +287,7 @@ With multiple developers:
 
 - [P] tasks = different files, no dependencies
 - [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
+- Each user story must be independently completable and testable
 - Verify tests fail before implementing
 - Commit after each task or logical group
 - Stop at any checkpoint to validate story independently

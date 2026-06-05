@@ -13,8 +13,11 @@
   The /speckit-checklist command MUST replace these with actual items based on:
   - User's specific checklist request
   - Feature requirements from spec.md
+  - Acceptance criteria and commerce trust requirements from spec.md
   - Technical context from plan.md
   - Implementation details from tasks.md
+  - Constitution requirements for JWT, admin/customer permissions, API
+    validation, Swagger/OpenAPI documentation, mock payments, and core-flow tests
   
   DO NOT keep these sample items in the generated checklist file.
   ============================================================================
