@@ -1,5 +1,6 @@
 package com.ecommerce.controller;
 
+import com.ecommerce.dto.cart.CartResponse;
 import com.ecommerce.dto.order.OrderResponse;
 import com.ecommerce.security.AuthenticatedUser;
 import com.ecommerce.service.OrderService;
@@ -10,6 +11,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -38,5 +40,23 @@ public class OrderController {
     @Operation(summary = "List the current customer's order history")
     public List<OrderResponse> listOrders(@AuthenticationPrincipal AuthenticatedUser user) {
         return orderService.listCustomerOrders(user.id());
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    @Operation(summary = "Cancel a pending order owned by the current customer")
+    public OrderResponse cancelOrder(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable Long orderId
+    ) {
+        return orderService.cancelOrder(user.id(), orderId);
+    }
+
+    @PostMapping("/{orderId}/move-back-to-cart")
+    @Operation(summary = "Move pending order items back to the current customer's active cart")
+    public CartResponse moveBackToCart(
+            @AuthenticationPrincipal AuthenticatedUser user,
+            @PathVariable Long orderId
+    ) {
+        return orderService.moveOrderItemsBackToCart(user.id(), orderId);
     }
 }

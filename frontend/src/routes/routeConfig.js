@@ -1,0 +1,22 @@
+export const routes = Object.freeze({
+  accessDenied: '/access-denied',
+  adminCategories: '/admin/categories',
+  adminHome: '/admin',
+  adminOrders: '/admin/orders',
+  adminProducts: '/admin/products',
+  customerCart: '/customer/cart',
+  customerCheckout: '/customer/checkout',
+  customerOrderConfirmation: '/customer/orders/:orderId/confirmation',
+  customerOrderDetails: '/customer/orders/:orderId',
+  customerOrderPayment: '/customer/orders/:orderId/payment',
+  customerOrders: '/customer/orders',
+  customerProductDetails: '/customer/products/:productId',
+  customerProducts: '/customer/products',
+  customerHome: '/customer',
+  home: '/',
+  login: '/login',
+  logout: '/logout',
+  notFound: '*',
+  products: '/products',
+  register: '/register'
+});

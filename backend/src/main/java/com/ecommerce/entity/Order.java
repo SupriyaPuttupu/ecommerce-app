@@ -109,6 +109,14 @@ public class Order {
         }
     }
 
+    public void cancel() {
+        status = OrderStatus.CANCELED;
+    }
+
+    public boolean isPendingPayment() {
+        return status == OrderStatus.PENDING_PAYMENT;
+    }
+
     public boolean isPaid() {
         return status == OrderStatus.PAID || paymentStatus == PaymentStatus.PAID;
     }

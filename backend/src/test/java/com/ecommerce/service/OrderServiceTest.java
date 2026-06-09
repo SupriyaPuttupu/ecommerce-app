@@ -19,6 +19,7 @@ import com.ecommerce.entity.UserRole;
 import com.ecommerce.exception.ApiException;
 import com.ecommerce.repository.CartRepository;
 import com.ecommerce.repository.OrderRepository;
+import com.ecommerce.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -39,11 +40,14 @@ class OrderServiceTest {
     @Mock
     private OrderRepository orderRepository;
 
+    @Mock
+    private ProductRepository productRepository;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
-        orderService = new OrderService(cartRepository, orderRepository);
+        orderService = new OrderService(cartRepository, orderRepository, productRepository);
     }
 
     @Test
@@ -122,6 +126,109 @@ class OrderServiceTest {
         assertThat(response).hasSize(1);
         assertThat(response.get(0).customerId()).isEqualTo(1L);
         verify(orderRepository).findByCustomerIdOrderByCreatedAtDesc(1L);
+    }
+
+    @Test
+    void cancelOrderMarksOwnedPendingOrderCanceled() {
+        Order order = pendingOrder();
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.of(order));
+
+        OrderResponse response = orderService.cancelOrder(1L, 101L);
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELED);
+        assertThat(order.getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(response.status()).isEqualTo(OrderStatus.CANCELED);
+    }
+
+    @Test
+    void cancelOrderRejectsNonPendingOrders() {
+        Order order = pendingOrder();
+        order.markPaid();
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.cancelOrder(1L, 101L))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void cancelOrderRejectsOrdersNotOwnedByCustomer() {
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> orderService.cancelOrder(1L, 101L))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void moveOrderItemsBackToCartMergesItemsAndCancelsOrder() {
+        Product product = product(true, 5);
+        Order order = pendingOrder();
+        Cart activeCart = new Cart(customer());
+        activeCart.setId(11L);
+        activeCart.addItem(cartItem(product, 1));
+
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.of(order));
+        when(cartRepository.findByCustomerIdAndActiveTrue(1L)).thenReturn(Optional.of(activeCart));
+        when(productRepository.findById(7L)).thenReturn(Optional.of(product));
+
+        var response = orderService.moveOrderItemsBackToCart(1L, 101L);
+
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.CANCELED);
+        assertThat(activeCart.findItemByProductId(7L)).hasValueSatisfying(item ->
+                assertThat(item.getQuantity()).isEqualTo(3)
+        );
+        assertThat(response.items()).hasSize(1);
+        assertThat(response.items().get(0).quantity()).isEqualTo(3);
+        assertThat(response.totalAmount()).isEqualByComparingTo("269.97");
+    }
+
+    @Test
+    void moveOrderItemsBackToCartRejectsCombinedQuantityAboveStock() {
+        Product product = product(true, 5);
+        Order order = pendingOrder();
+        Cart activeCart = new Cart(customer());
+        activeCart.setId(11L);
+        activeCart.addItem(cartItem(product, 4));
+
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.of(order));
+        when(cartRepository.findByCustomerIdAndActiveTrue(1L)).thenReturn(Optional.of(activeCart));
+        when(productRepository.findById(7L)).thenReturn(Optional.of(product));
+
+        assertThatThrownBy(() -> orderService.moveOrderItemsBackToCart(1L, 101L))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.CONFLICT);
+        assertThat(order.getStatus()).isEqualTo(OrderStatus.PENDING_PAYMENT);
+    }
+
+    @Test
+    void moveOrderItemsBackToCartRejectsNonPendingOrders() {
+        Order order = pendingOrder();
+        order.markPaid();
+        when(orderRepository.findByIdAndCustomerId(101L, 1L)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> orderService.moveOrderItemsBackToCart(1L, 101L))
+                .isInstanceOf(ApiException.class)
+                .extracting("status")
+                .isEqualTo(HttpStatus.CONFLICT);
+    }
+
+    private Order pendingOrder() {
+        Order order = new Order(customer(), new BigDecimal("179.98"));
+        order.setId(101L);
+        order.addItemSnapshot(
+                7L,
+                "Trail Shoe",
+                "Footwear",
+                new BigDecimal("89.99"),
+                2,
+                "https://example.com/trail-shoe.jpg"
+        );
+        order.getItems().get(0).setId(201L);
+        return order;
     }
 
     private Cart cartWithItem(Product product, int quantity) {

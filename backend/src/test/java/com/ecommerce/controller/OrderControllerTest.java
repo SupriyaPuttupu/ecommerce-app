@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ecommerce.dto.cart.CartItemResponse;
+import com.ecommerce.dto.cart.CartResponse;
 import com.ecommerce.dto.order.OrderItemResponse;
 import com.ecommerce.dto.order.OrderResponse;
 import com.ecommerce.entity.OrderStatus;
@@ -110,6 +112,71 @@ class OrderControllerTest {
                 .andExpect(jsonPath("$[1].paymentStatus").value("FAILED"));
 
         verify(orderService).listCustomerOrders(1L);
+    }
+
+    @Test
+    void cancelOrderReturnsCanceledOrderForCurrentCustomer() throws Exception {
+        when(orderService.cancelOrder(1L, 102L)).thenReturn(orderResponse(
+                102L,
+                OrderStatus.CANCELED,
+                PaymentStatus.PENDING,
+                1L
+        ));
+
+        mockMvc.perform(post("/api/orders/102/cancel")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(102))
+                .andExpect(jsonPath("$.customerId").value(1))
+                .andExpect(jsonPath("$.status").value("CANCELED"))
+                .andExpect(jsonPath("$.paymentStatus").value("PENDING"));
+
+        verify(orderService).cancelOrder(1L, 102L);
+    }
+
+    @Test
+    void moveOrderItemsBackToCartReturnsUpdatedCart() throws Exception {
+        when(orderService.moveOrderItemsBackToCart(1L, 102L)).thenReturn(cartResponse());
+
+        mockMvc.perform(post("/api/orders/102/move-back-to-cart")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(11))
+                .andExpect(jsonPath("$.customerId").value(1))
+                .andExpect(jsonPath("$.items[0].productId").value(7))
+                .andExpect(jsonPath("$.items[0].quantity").value(2))
+                .andExpect(jsonPath("$.totalAmount").value(179.98));
+
+        verify(orderService).moveOrderItemsBackToCart(1L, 102L);
+    }
+
+    @Test
+    void cancelOrderRejectsNonPendingOrder() throws Exception {
+        when(orderService.cancelOrder(1L, 102L)).thenThrow(
+                new ApiException(HttpStatus.CONFLICT, "ORDER_NOT_PENDING", "Only pending orders can be changed")
+        );
+
+        mockMvc.perform(post("/api/orders/102/cancel"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("ORDER_NOT_PENDING"));
+    }
+
+    private CartResponse cartResponse() {
+        return new CartResponse(
+                11L,
+                1L,
+                List.of(new CartItemResponse(
+                        21L,
+                        7L,
+                        "Trail Shoe",
+                        new BigDecimal("89.99"),
+                        2,
+                        new BigDecimal("179.98"),
+                        12,
+                        "https://example.com/trail-shoe.jpg"
+                )),
+                new BigDecimal("179.98")
+        );
     }
 
     private OrderResponse orderResponse(
